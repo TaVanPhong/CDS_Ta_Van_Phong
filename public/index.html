@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text Checker Pro - Kiểm tra văn bản tiếng Việt</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-spell-check"></i>
+                    <h1>Text Checker Pro</h1>
+                </div>
+                <p class="subtitle">Hệ thống kiểm tra lỗi chính tả tiếng Việt</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Input Section -->
+            <section class="input-section">
+                <div class="input-container">
+                    <!-- File Upload Section -->
+                    <div class="upload-section">
+                        <h3 class="section-title">
+                            <i class="fas fa-upload"></i>
+                            Tải lên file Word (.docx, .doc)
+                        </h3>
+                        <div class="file-upload-area" id="fileUploadArea">
+                            <div class="upload-content">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <h4>Kéo thả file Word vào đây</h4>
+                                <p>hoặc click để chọn file</p>
+                                <span class="file-types">Hỗ trợ: .docx, .doc</span>
+                            </div>
+                            <input type="file" id="fileInput" accept=".docx,.doc" style="display: none;">
+                        </div>
+                        <div id="fileInfo" class="file-info" style="display: none;">
+                            <div class="file-details">
+                                <i class="fas fa-file-word"></i>
+                                <div class="file-text">
+                                    <h4 id="fileName">Tên file</h4>
+                                    <p id="fileSize">Kích thước</p>
+                                </div>
+                                <button id="removeFileBtn" class="btn-remove">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Text Input Section -->
+                    <div class="text-input-section">
+                        <label for="textInput" class="input-label">
+                            <i class="fas fa-edit"></i>
+                            Hoặc nhập văn bản trực tiếp:
+                        </label>
+                        <textarea 
+                            id="textInput" 
+                            class="text-input" 
+                            placeholder="Nhập văn bản tiếng Việt cần kiểm tra chính tả và thể thức..."
+                            rows="8"
+                        ></textarea>
+                    </div>
+
+                    <div class="input-actions">
+                        <button id="checkBtn" class="btn btn-primary">
+                            <i class="fas fa-search"></i>
+                            Kiểm tra văn bản
+                        </button>
+                        <button id="clearBtn" class="btn btn-secondary">
+                            <i class="fas fa-trash"></i>
+                            Xóa tất cả
+                        </button>
+                        <button id="sampleBtn" class="btn btn-info">
+                            <i class="fas fa-lightbulb"></i>
+                            Văn bản mẫu
+                        </button>
+                    </div>
+
+                    
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section id="resultsSection" class="results-section" style="display: none;">
+                <!-- Summary Cards -->
+                <div class="summary-cards">
+                    <div class="summary-card">
+                        <div class="card-icon">
+                            <i class="fas fa-font"></i>
+                        </div>
+                        <div class="card-content">
+                            <h3 id="totalWords">0</h3>
+                            <p>Tổng số từ</p>
+                        </div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="card-icon">
+                            <i class="fas fa-paragraph"></i>
+                        </div>
+                        <div class="card-content">
+                            <h3 id="totalSentences">0</h3>
+                            <p>Tổng số câu</p>
+                        </div>
+                    </div>
+                    <div class="summary-card error">
+                        <div class="card-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="card-content">
+                            <h3 id="spellingErrors">0</h3>
+                            <p>Lỗi chính tả</p>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Detailed Results -->
+                <div class="results-details">
+                    <!-- Spelling Errors -->
+                    <div id="spellingSection" class="result-section" style="display: none;">
+                        <h3 class="section-title">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            Lỗi chính tả
+                        </h3>
+                        <div id="spellingList" class="error-list"></div>
+                    </div>
+
+
+
+                    <!-- Corrected Text -->
+                    <div id="correctedSection" class="result-section">
+                        <h3 class="section-title">
+                            <i class="fas fa-check-circle"></i>
+                            Văn bản đã kiểm tra (từ sai được bôi đỏ)
+                        </h3>
+                        <div id="correctedText" class="corrected-text"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Loading Section -->
+            <section id="loadingSection" class="loading-section" style="display: none;">
+                <div class="loading-content">
+                    <div class="spinner"></div>
+                    <p>Đang xử lý file và kiểm tra văn bản...</p>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2024 Text Checker Pro. Hệ thống kiểm tra văn bản tiếng Việt.</p>
+        </footer>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- File Processing Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html> 
